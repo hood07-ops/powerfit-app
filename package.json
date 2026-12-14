@@ -29,15 +29,15 @@
     "preview": "vite preview apps/powerfit360 --config apps/powerfit360/vite.config.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.4.0",
-    "@supabase/supabase-js": "^2.105.4",
-    "@tailwindcss/vite": "^4.3.0",
-    "mcp-handler": "2.1.1",
+    "@modelcontextprotocol/server": "2.5.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "mcp-handler": "2.5.0",
     "qrcode.react": "^4.2.0",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6",
-    "react-qr-code": "^2.0.21",
-    "zod": "4.6.6"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-qr-code": "^2.2.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@capacitor/android": "8.4.3",
@@ -45,8 +45,8 @@
     "@capacitor/core": "^8.4.0",
     "@electric-sql/pglite": "0.5.12",
     "@eslint/js": "^10.0.1",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.0.1",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
