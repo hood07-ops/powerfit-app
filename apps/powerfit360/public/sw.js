@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'powerfit-360-v2026-10-26-physical-consultant-v2'
+const CACHE_VERSION = 'powerfit-360-v2026-12-26-recovery-access-v1'
 
 const APP_SHELL = [
   '/',

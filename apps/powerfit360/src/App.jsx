@@ -3715,6 +3715,7 @@ export default function App() {
 
   const params = new URLSearchParams(window.location.search)
   const alumnoCheckIn = params.get('checkin')
+  const loginMode = params.get('auth') === 'recuperar' ? 'reset' : 'login'
   const edition = getAppEdition()
   const t = UI_TEXT[idioma] || UI_TEXT.es
   const sessionIsAdmin = student?.role?.toLowerCase() === 'admin'
@@ -4461,7 +4462,7 @@ export default function App() {
   if (alumnoCheckIn && !user) {
     return (
       <>
-        <LoginPage onLogin={checkUser} />
+        <LoginPage onLogin={checkUser} initialMode={loginMode} />
         <ChatWidget student={null} idioma={idioma} viewerId={user?.id || null} />
       </>
     )
@@ -4484,7 +4485,7 @@ export default function App() {
   if (!user) {
     return (
       <>
-        <LoginPage onLogin={checkUser} />
+        <LoginPage onLogin={checkUser} initialMode={loginMode} />
         <ChatWidget student={null} idioma={idioma} viewerId={user?.id || null} />
       </>
     )

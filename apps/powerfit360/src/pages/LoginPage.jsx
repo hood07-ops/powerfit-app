@@ -76,6 +76,22 @@ export default function LoginPage({
     setForm((current) => ({ ...current, [field]: value }))
   }
 
+  function changeMode(nextMode) {
+    setMessage('')
+    setForm((current) => ({ ...current, password: '' }))
+    setMode(nextMode)
+
+    // A bookmark or shared recovery link opens the same public form directly.
+    // It is only a UI mode; Supabase still verifies the reset token.
+    const url = new URL(window.location.href)
+    if (nextMode === 'reset') {
+      url.searchParams.set('auth', 'recuperar')
+    } else if (url.searchParams.get('auth') === 'recuperar') {
+      url.searchParams.delete('auth')
+    }
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+  }
+
   async function asegurarIdentidad(values = form) {
     const { data, error } = await supabase.rpc('ensure_powerfit_self_profile', {
       p_nombre: values.nombre || null,
@@ -195,7 +211,9 @@ export default function LoginPage({
       redirectTo: POWERFIT_APP_URL,
     })
 
-    setMessage(error ? friendlyProfileError(error) : 'Te enviamos un correo para recuperar o modificar tu contraseña.')
+    setMessage(error
+      ? 'No pudimos solicitar la recuperación. Comprueba tu conexión y vuelve a intentarlo más tarde.'
+      : 'Si el correo corresponde a una cuenta, recibirás un enlace de recuperación. Revisa también spam o correo no deseado.')
   }
 
   async function actualizarPassword() {
@@ -231,18 +249,20 @@ export default function LoginPage({
       else if (mode === 'update_password') await actualizarPassword()
       else if (mode === 'register') await registrarCuenta()
       else await iniciarSesionConFicha()
+    } catch {
+      setMessage('No pudimos completar la solicitud. Comprueba tu conexión e inténtalo nuevamente.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-black text-white flex items-center justify-center px-3 py-5 sm:p-6">
+    <div className="min-h-dvh bg-black text-white flex items-start sm:items-center justify-center px-3 py-4 sm:p-6">
       <div className="w-full max-w-2xl bg-zinc-900 border border-red-600 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl">
         <img
           src={branding.logoUrl || DEFAULT_BRANDING.logoUrl}
           alt={branding.appName || DEFAULT_BRANDING.appName}
-          className="mx-auto h-28 w-28 sm:h-40 sm:w-40 rounded-full object-cover border border-red-600"
+          className="mx-auto h-20 w-20 sm:h-40 sm:w-40 rounded-full object-cover border border-red-600"
         />
         <h1 className="text-3xl sm:text-4xl font-black text-red-500 text-center mt-4">
           {branding.appName || DEFAULT_BRANDING.appName}
@@ -254,6 +274,13 @@ export default function LoginPage({
             <div className="rounded-2xl border border-zinc-700 bg-black/30 p-4">
               <h2 className="text-xl font-black text-yellow-400">Crear ficha de alumno</h2>
               <p className="mt-1 text-sm text-zinc-400">Sólo pedimos los datos necesarios. La fecha de ingreso se registra automáticamente.</p>
+            </div>
+          )}
+
+          {mode === 'reset' && (
+            <div className="rounded-2xl border border-yellow-500 bg-black/40 p-3">
+              <h2 className="font-black text-yellow-400">Recuperar contraseña</h2>
+              <p className="mt-1 text-sm text-zinc-300">Ingresa el correo de tu cuenta. Necesitas conexión a internet para recibir el enlace.</p>
             </div>
           )}
 
@@ -305,6 +332,16 @@ export default function LoginPage({
             />
           )}
 
+          {mode === 'login' && (
+            <button
+              type="button"
+              onClick={() => changeMode('reset')}
+              className="w-full min-h-11 rounded-xl border border-yellow-500/70 bg-yellow-950/30 px-3 py-2 text-left font-bold text-yellow-300 hover:bg-yellow-950/60"
+            >
+              ¿Olvidaste tu contraseña? <span className="underline">Recuperar o modificar contraseña</span>
+            </button>
+          )}
+
           <button disabled={loading} className="w-full bg-red-600 hover:bg-red-700 p-4 rounded-2xl font-black text-lg disabled:opacity-50">
             {loading
               ? 'Procesando...'
@@ -319,19 +356,23 @@ export default function LoginPage({
         </form>
 
         {message && (
-          <p className="mt-4 rounded-2xl border border-yellow-700 bg-yellow-950/40 p-4 text-center font-bold text-yellow-300">
+          <p role="status" aria-live="polite" className="mt-4 rounded-2xl border border-yellow-700 bg-yellow-950/40 p-4 text-center font-bold text-yellow-300">
             {message}
           </p>
         )}
 
         {mode !== 'update_password' && (
           <div className="mt-6 grid gap-3">
-            <button type="button" onClick={() => setMode(mode === 'login' ? 'register' : 'login')} className="w-full text-red-400 underline">
-              {mode === 'login' ? 'Crear cuenta nueva' : 'Ya tengo cuenta'}
-            </button>
-            <button type="button" onClick={() => setMode(mode === 'reset' ? 'login' : 'reset')} className="w-full text-yellow-400 underline">
-              {mode === 'reset' ? 'Volver al ingreso' : 'Recuperar o modificar contraseña'}
-            </button>
+            {mode !== 'reset' && (
+              <button type="button" onClick={() => changeMode(mode === 'login' ? 'register' : 'login')} className="w-full min-h-11 text-red-400 underline">
+                {mode === 'login' ? 'Crear cuenta nueva' : 'Ya tengo cuenta'}
+              </button>
+            )}
+            {mode !== 'login' && (
+              <button type="button" onClick={() => changeMode(mode === 'reset' ? 'login' : 'reset')} className="w-full min-h-11 text-yellow-400 underline">
+                {mode === 'reset' ? 'Volver al ingreso' : 'Recuperar o modificar contraseña'}
+              </button>
+            )}
           </div>
         )}
       </div>
