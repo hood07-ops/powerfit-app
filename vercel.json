@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "fix/powerfit-dependency-audit-20261226": false
+    }
+  },
   "redirects": [
     {
       "source": "/",
